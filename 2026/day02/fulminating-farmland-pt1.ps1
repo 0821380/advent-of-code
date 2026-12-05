@@ -1,33 +1,35 @@
-$robotPath = Get-Content ~/git/advent-of-code/2026/day02/robotPath.txt
-$robotProgram = Get-Content ~/git/advent-of-code/2026/day02/robotProgram.txt
+$robotPath = Get-Content ./robotPath.txt
+$robotProgram = Get-Content ./robotProgram.txt
 
 $waypoints = @()
-$currentPath = ""
-$currentProg = ""
 $lastMatched = 0
-$i = 0
+$i = 1
+$step = 0
 
-for ($p = 1; $p -lt $robotPath.Length; $p++) 
+for ($p = 0; $p -lt $robotProgram.Length; $p++) 
 {
-    if($i -ge $robotProgram.Length)
+    while ($true)
     {
-        break
-    }
-    $currentPath += $robotPath[$p]
-    $currentProg += $robotProgram[$i]
-    Write-host "Walking path: $currentPath"
-    Write-host "RobotProgram: $currentProg"#$($robotProgram[$i])"
+        $step++
+        Write-host "Walking path: $($robotPath[$i]) | RobotProgram: $($robotProgram[$p])"
     
-        if($robotPath[$p] -eq $robotProgram[$i])
+        if ($robotPath[$i] -eq $robotProgram[$p])
         {
-            Write-Host "RobotProgram: $($robotProgram[$i]) at index $i"  -ForegroundColor Green          
-            $waypoints += $($p - $lastMatched)
-            $lastMatched = $p
+            $waypoint = $step - $lastMatched
+            $lastMatched = $step
+            $waypoints += $waypoint
+            Write-Host "MATCHED: Walking path: $($robotPath[$i]) at RobotProgram: $($robotProgram[$p]) on step $($step)"  -ForegroundColor Green          
             $i++
-        } 
-        #pause
+            if($i -ge $robotPath.Length){$i = 0}
+            break
+        }
+        $i++
+        if($i -ge $robotPath.Length){$i = 0}
+    }
+    #pause
 }
 
 Write-Host "Waypoints: $waypoints"
 Write-Host "Distance Travled: $($($waypoints | Measure-Object -Sum).Sum)"
 Write-Host "Matched: $i"
+Write-Host "Steps: $step"
